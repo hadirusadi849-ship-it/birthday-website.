@@ -34,6 +34,7 @@ body {
   color: var(--charcoal);
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent; /* Hilangkan kotak biru saat di-tap di Android */
 }
 
 .hidden { display: none; }
@@ -193,11 +194,14 @@ body {
   position: relative; width: 100%; height: 100%;
   transition: transform 0.8s;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d; /* Fix untuk Android/WebKit */
 }
 .reason-card.flipped .card-inner { transform: rotateY(180deg); }
 .card-front, .card-back {
   position: absolute; width: 100%; height: 100%;
-  backface-visibility: hidden; border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden; /* Fix untuk Android/WebKit */
+  border-radius: 16px;
   display: flex; align-items: center; justify-content: center;
   padding: 1.5rem; text-align: center;
   box-shadow: 0 8px 30px rgba(184, 164, 212, 0.2);
@@ -206,11 +210,12 @@ body {
   background: linear-gradient(135deg, var(--blush), var(--lavender));
   font-family: 'Playfair Display', serif;
   font-size: 3rem; color: white; font-weight: 700;
+  transform: rotateY(0deg); /* Kunci posisi depan */
 }
 .card-back {
   background: var(--cream);
-  transform: rotateY(180deg);
-  font-size: 1rem; line-height: 1.6;
+  transform: rotateY(180deg); /* Kunci posisi belakang */
+  font-size: 0.95rem; line-height: 1.6;
   color: var(--charcoal);
   border: 2px solid var(--blush);
 }
@@ -339,11 +344,25 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* === RESPONSIVE === */
+/* === RESPONSIVE (Mobile) === */
 @media (max-width: 600px) {
   .letter-paper { padding: 2rem 1.5rem; }
   .letter-text { font-size: 1rem; }
-  .reason-card { width: 100%; max-width: 300px; }
+  
+  /* Perbaikan kartu di HP agar lebih lega dan tidak bug */
+  .reason-cards {
+    flex-direction: column; 
+    align-items: center;
+  }
+  .reason-card { 
+    width: 100%; 
+    max-width: 320px; 
+    height: 220px; /* Sedikit lebih tinggi agar teks muat */
+  }
+  .card-back {
+    font-size: 1rem;
+    padding: 1.2rem;
+  }
 }
 </style>
 </head>
@@ -353,7 +372,7 @@ body {
 <button class="music-btn" id="musicBtn" aria-label="Toggle music">
   <span class="music-icon">🎵</span>
 </button>
-<!-- Sesuai nama file di folder kamu: lagu-kakak.mp3 -->
+<!-- File musik -->
 <audio id="bgMusic" loop>
   <source src="music.mp3" type="audio/mpeg">
 </audio>
@@ -377,7 +396,7 @@ body {
 <!-- 💌 LETTER -->
 <section class="letter-section hidden" id="letter">
   <div class="letter-paper">
-    <p class="letter-date">Dear Sister,</p>
+    <p class="letter-date">Dear Sister Indah,</p>
     <p class="letter-text" id="typewriter"></p>
     <p class="letter-signature">— Sent by Hadi 💕</p>
   </div>
@@ -434,7 +453,7 @@ body {
     </p>
     <div class="signature">
       <p>With love,</p>
-      <p class="sign-name">— Your little sibling</p>
+      <p class="sign-name">— Your little sibling, Hadi</p>
     </div>
     <button class="replay-btn" onclick="location.reload()">Replay ✨</button>
   </div>
@@ -462,7 +481,6 @@ body {
 })();
 
 // === 2. MUSIC TOGGLE & VARIABLES ===
-// Dideklarasikan di atas agar bisa dipakai oleh fungsi amplop di bawahnya
 const musicBtn = document.getElementById('musicBtn');
 const bgMusic = document.getElementById('bgMusic');
 let musicPlaying = false;
@@ -473,7 +491,7 @@ musicBtn.addEventListener('click', () => {
     musicBtn.classList.remove('playing');
   } else {
     bgMusic.play().catch(() => {
-      console.log('Musik gagal diputar. Pastikan file lagu-kakak.mp3 ada.');
+      console.log('Musik gagal diputar.');
     });
     musicBtn.classList.add('playing');
   }
@@ -486,7 +504,7 @@ const hero = document.getElementById('hero');
 const letterSection = document.getElementById('letter');
 
 envelope.addEventListener('click', () => {
-  // 🎵 Otomatis play musik saat amplop diklik (karena interaksi user)
+  // 🎵 Otomatis play musik saat amplop diklik
   bgMusic.play().then(() => {
     musicBtn.classList.add('playing');
     musicPlaying = true;
@@ -494,7 +512,7 @@ envelope.addEventListener('click', () => {
     console.log("Autoplay dicegah browser atau file tidak ditemukan:", err);
   });
 
-  // Animasi transisi dari Hero ke Surat
+  // Animasi transisi
   hero.style.opacity = '0';
   hero.style.transform = 'scale(0.95)';
   hero.style.transition = 'all 0.6s ease';
@@ -508,12 +526,12 @@ envelope.addEventListener('click', () => {
 });
 
 // === 4. TYPEWRITER EFFECT ===
-// (Teks bahasa Inggris untuk kakak tersayang)
+// (Teks sudah diperbaiki: big brother -> big sister)
 const letterText = `Happy Birthday, Indah
 
-Today is your special day, and here’s my present for you. I hope you like it, big sis
+Today is your special day, and here’s my present for you. I hope you like it, big sis.
 
-I’ve created this simple website especially for you, big brother. I want to always be your little brother, even though we rarely see each other.
+I’ve created this simple website especially for you, big sister. I want to always be your little brother, even though we rarely see each other.
 
 Thank you for being the best big sister. Thank you for all your encouragement, support and patience over the years.`;
 
@@ -532,7 +550,6 @@ function startTypewriter() {
       i++;
       setTimeout(type, letterText.charAt(i - 1) === '\n' ? 200 : speed);
     } else {
-      // Setelah selesai mengetik, langsung lanjut ke section Reasons
       setTimeout(showReasons, 800);
     }
   }
