@@ -34,11 +34,11 @@ body {
   color: var(--charcoal);
   min-height: 100vh;
   overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent; /* Hilangkan kotak biru saat di-tap di Android */
+  -webkit-tap-highlight-color: transparent;
 }
 
-.hidden { display: none; }
-.hidden.show { display: block; animation: fadeInUp 1s ease forwards; }
+.hidden { display: none !important; }
+.hidden.show { display: block !important; animation: fadeInUp 1s ease forwards; }
 
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(40px); }
@@ -47,7 +47,7 @@ body {
 
 /* === PARTICLES === */
 .particles {
-  position: fixed; inset: 0;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 1; overflow: hidden;
 }
 .particle {
@@ -176,7 +176,7 @@ body {
   text-align: center; margin-bottom: 3rem;
 }
 
-/* === REASONS CARDS (FIX ANTI-BUG ANDROID) === */
+/* === REASONS CARDS (FIX TOTAL) === */
 .reasons-section {
   min-height: 100vh; padding: 4rem 2rem;
   display: flex; flex-direction: column;
@@ -196,30 +196,30 @@ body {
   overflow: hidden;
   transition: all 0.4s ease;
 }
-/* Kotak depan (Angka) */
-.card-front {
-  position: absolute; inset: 0;
+/* Menggunakan width/height 100% agar anti-bug di Android */
+.card-front, .card-back {
+  position: absolute; 
+  top: 0; left: 0; width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center;
+  transition: all 0.4s ease;
+  text-align: center;
+}
+.card-front {
   background: linear-gradient(135deg, var(--blush), var(--lavender));
   font-family: 'Playfair Display', serif;
   font-size: 3rem; color: white; font-weight: 700;
-  transition: all 0.4s ease;
   z-index: 2;
 }
-/* Kotak belakang (Teks) */
 .card-back {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  padding: 1.5rem; text-align: center;
+  padding: 1.5rem;
   font-size: 1rem; line-height: 1.6;
   color: var(--charcoal);
   opacity: 0;
   transform: translateY(20px);
-  transition: all 0.4s ease;
   z-index: 1;
 }
 
-/* EFEK SAAT DIKLIK (Kelas 'flipped' ditambahkan oleh JS) */
+/* EFEK SAAT DIKLIK */
 .reason-card.flipped {
   border-color: var(--soft-purple);
   box-shadow: 0 12px 35px rgba(184, 164, 212, 0.4);
@@ -227,12 +227,12 @@ body {
 }
 .reason-card.flipped .card-front {
   opacity: 0;
-  transform: translateY(-20px); /* Angka menghilang */
+  transform: translateY(-20px);
   pointer-events: none;
 }
 .reason-card.flipped .card-back {
   opacity: 1;
-  transform: translateY(0); /* Teks muncul */
+  transform: translateY(0);
   z-index: 3;
 }
 
@@ -311,8 +311,7 @@ body {
   text-align: center; position: relative; overflow: hidden;
 }
 #confetti-canvas {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%; pointer-events: none;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
 }
 .final-content { position: relative; z-index: 2; max-width: 700px; }
 .final-title {
@@ -360,8 +359,11 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* === RESPONSIVE (Mobile) === */
+/* === RESPONSIVE (Mobile / Android) === */
 @media (max-width: 600px) {
+  /* Sembunyikan partikel di HP agar ringan dan tidak bug */
+  .particles { display: none !important; }
+  
   .letter-paper { padding: 2rem 1.5rem; }
   .letter-text { font-size: 1rem; }
   
@@ -387,12 +389,12 @@ body {
 <button class="music-btn" id="musicBtn" aria-label="Toggle music">
   <span class="music-icon">🎵</span>
 </button>
-<!-- File musik: sesuaikan dengan nama di GitHub (musik.mp3) -->
+<!-- File musik: musik.mp3 -->
 <audio id="bgMusic" loop>
-  <source src="music.mp3" type="audio/mpeg">
+  <source src="musik.mp3" type="audio/mpeg">
 </audio>
 
-<!-- ✨ Floating Particles -->
+<!-- ✨ Floating Particles (Hanya tampil di PC) -->
 <div class="particles" id="particles"></div>
 
 <!-- 🌸 HERO -->
